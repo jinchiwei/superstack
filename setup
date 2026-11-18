@@ -14,6 +14,8 @@ CUSTOM_SKILLS="pipeline pipeline-update autoresearch _shared build-docx build-pd
 
 echo "=== superstack setup ==="
 
+python3 "$REPO_DIR/scripts/install-preferences" --host claude
+
 # --- 1. gstack ---
 echo ""
 echo "[1/3] Setting up gstack..."

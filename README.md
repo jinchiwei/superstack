@@ -41,6 +41,26 @@ generation is skipped. Use `./install-codex --force-gstack-codex` to force regen
 
 ## Update
 
+### Shared communication preferences
+
+`preferences/communication.md` defines CLT (comprehensive layman's TL;DR): a thorough,
+accessible explanation with flexible length and formatting. “CLT” and “TL;DR” labels
+are optional, not banned or required. This is a style preference, not a separate skill.
+
+`./setup` and `./update` refresh a managed block in Claude's global instructions;
+`./install-codex` does the same for Codex. Existing instructions outside that block
+are preserved. To apply only this preference, without updating skills or dependencies:
+
+```bash
+python3 scripts/install-preferences --host claude
+python3 scripts/install-preferences --host codex
+```
+
+The script uses Python's standard library and respects `CLAUDE_CONFIG_DIR` and
+`CODEX_HOME`; `--target` selects a specific instructions file.
+
+### Update skills
+
 Pull latest from upstream sources:
 
 ```bash

@@ -87,6 +87,8 @@ gstack_codex_is_current() {
 
 echo "=== superstack install-codex ==="
 
+python3 "$REPO_DIR/scripts/install-preferences" --host codex
+
 echo ""
 echo "[1/3] Ensuring upstream sources are installed..."
 "$REPO_DIR/setup"

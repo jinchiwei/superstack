@@ -1,0 +1,60 @@
+#!/usr/bin/env python3
+"""Install a small shared preference block without replacing user instructions."""
+import argparse
+import os
+from pathlib import Path
+import stat
+import tempfile
+
+START = '<!-- superstack:communication:start -->'
+END = '<!-- superstack:communication:end -->'
+
+
+def install(target, content):
+    target = target.expanduser().resolve()
+    old = target.read_text(encoding='utf-8') if target.exists() else ''
+    block = START + '\n' + content.strip() + '\n' + END
+    if START in old or END in old:
+        if old.count(START) != 1 or old.count(END) != 1 or old.index(START) > old.index(END):
+            raise ValueError('Malformed Superstack preference markers; file left unchanged')
+        new = old[:old.index(START)] + block + old[old.index(END)+len(END):]
+    else:
+        separator = '' if not old else '\n' if old.endswith('\n') else '\n\n'
+        new = old + separator + block + '\n'
+    if new == old:
+        return False
+    target.parent.mkdir(parents=True, exist_ok=True)
+    mode = stat.S_IMODE(target.stat().st_mode) if target.exists() else 0o600
+    temp = None
+    try:
+        with tempfile.NamedTemporaryFile(mode='w', encoding='utf-8', dir=target.parent, delete=False) as f:
+            temp = Path(f.name)
+            f.write(new)
+        temp.chmod(mode)
+        temp.replace(target)
+    finally:
+        if temp is not None and temp.exists():
+            temp.unlink()
+    return True
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--host', choices=['claude', 'codex'], required=True)
+    parser.add_argument('--target', type=Path, help='Explicit instructions file (default: host global instructions)')
+    args = parser.parse_args()
+    if args.host == 'claude':
+        default = Path(os.environ.get('CLAUDE_CONFIG_DIR', Path.home()/'.claude'))/'CLAUDE.md'
+    else:
+        default = Path(os.environ.get('CODEX_HOME', Path.home()/'.codex'))/'AGENTS.md'
+    target = args.target or default
+    source = Path(__file__).resolve().parents[1]/'preferences/communication.md'
+    try:
+        changed = install(target, source.read_text(encoding='utf-8'))
+    except (OSError, ValueError) as exc:
+        parser.exit(1, str(exc) + '\n')
+    print(('Updated ' if changed else 'Already current: ') + str(target))
+
+
+if __name__ == '__main__':
+    main()
