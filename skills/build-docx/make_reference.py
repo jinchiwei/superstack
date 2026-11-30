@@ -152,6 +152,30 @@ def main() -> int:
     bt.font.italic = True
     bt.paragraph_format.left_indent = Inches(0.5)
 
+    # Pandoc's table and table-cell styles. Pandoc writes <w:tblStyle w:val="Table"/> and paragraph style "Compact" into every
+    # table; when the reference lacks them, LibreOffice lays tables out wrongly (empty grid, cell text spilling below it,
+    # the preceding heading drawn inside the last cell). Word tolerates the gap; LibreOffice does not. (2026-11-30)
+    try:
+        cp = doc.styles["Compact"]
+    except KeyError:
+        cp = doc.styles.add_style("Compact", WD_STYLE_TYPE.PARAGRAPH)
+    _style_run_font(cp, font_name=branding.SANS_FONT, size_pt=10, color_hex=branding.INK)
+    cp.paragraph_format.space_before = Pt(2); cp.paragraph_format.space_after = Pt(2)
+    try:
+        tb = doc.styles["Table"]
+    except KeyError:
+        tb = doc.styles.add_style("Table", WD_STYLE_TYPE.TABLE)
+    from docx.oxml import parse_xml
+    from docx.oxml.ns import nsdecls
+    tblPr = tb.element.get_or_add_tblPr() if hasattr(tb.element, "get_or_add_tblPr") else None
+    if tblPr is None:
+        tblPr = parse_xml(f"<w:tblPr {nsdecls('w')}/>"); tb.element.append(tblPr)
+    tblPr.append(parse_xml(
+        f'<w:tblBorders {nsdecls("w")}><w:top w:val="single" w:sz="6" w:space="0" w:color="auto"/>'
+        '<w:bottom w:val="single" w:sz="6" w:space="0" w:color="auto"/>'
+        '<w:insideH w:val="single" w:sz="2" w:space="0" w:color="auto"/></w:tblBorders>'))
+    tblPr.append(parse_xml(f'<w:tblCellMar {nsdecls("w")}><w:left w:w="80" w:type="dxa"/><w:right w:w="80" w:type="dxa"/></w:tblCellMar>'))
+
     # Sample paragraph so the doc isn't empty (pandoc replaces these)
     doc.add_paragraph("Reference document for build-docx.", style="Normal")
 
