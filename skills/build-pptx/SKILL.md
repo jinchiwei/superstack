@@ -22,6 +22,21 @@ For any **research-talk deck** — lab talks, conference talks, defenses, semina
 
 If the request is ambiguous, default to generating intro figures and ask the user post-build whether to keep or strip them.
 
+## Default: data-and-processing provenance slide (research decks)
+
+Every **research-related deck** (lab talk, conference, defense, seminar, autoresearch report, manuscript-prep) MUST include a dedicated **"Data and processing"** slide — what data was used and how it was processed — so every downstream number is traceable to its source. This is a standing requirement, not optional.
+
+- **Data sources** named at the dataset/table level (e.g. "ADNI APOERES genotype table", "ADNIMERGE clinical", "ADSP-PHC harmonized cognition", "pyAFQ bundle profiles") — **not** full server paths (DUA + clutter).
+- **Processing pipeline**: the transform chain from raw input to analysis variable (e.g. dMRI → free-water model → samplings → composite → merge → models).
+- **Cohort / merge / covariate rules**: one-scan-per-subject or equivalent, matching window, covariates.
+- Prefer a **bespoke left-to-right pipeline figure** (color-coded stages + one-line summary caption), consistent with the "methods slides carry a bespoke diagram" default. Place it in the Methods/Background section, before the design/analysis detail.
+
+Opt out only for strictly-internal status/sprint decks where the audience already knows the data (same opt-out signals as intro figures).
+
+## Default: Codex textbook figures for intro / methods slides
+
+Every intro or methods slide that explains **how something works** (pipeline, model, training objective, evaluation protocol, proposed system) gets a **Codex-generated textbook-style technical figure**: Nature Methods / NeurIPS figure-1 schematics, with the image tool used only for concrete renderings and all labels drawn by matplotlib, on the deck's exact theme canvas. Use `codex_figure.py` (`new OUT --stem NAME --brief brief.md --theme <deck theme> --run`). The brief, the style rules and the gotchas are in [`codex_figures.md`](codex_figures.md). Results slides keep matplotlib data figures; Codex never draws data. Start the Codex runs first, because they take about 4–8 min each and run in parallel, then build the rest of the deck while they render.
+
 ## Default: every results slide ships with a representative data figure
 
 For any slide that headlines a quantitative finding (β, OR, ratio, p-value, mean difference, etc.) in a research-talk deck, **the slide MUST pair the headline number with a figure showing the underlying data** — scatter + regression line, forest plot, longitudinal trajectory, bar chart with error bars, etc. Big-stat-only slides with bullet points are a regression. See [`results_figures.md`](results_figures.md) for the layout pattern (compact hero stat left + dominant data figure right), acceptable figure types per finding shape, and how to handle existing-figure vs need-to-regenerate cases.
