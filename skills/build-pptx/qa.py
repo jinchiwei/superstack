@@ -19,6 +19,11 @@ _SOFFICE_CANDIDATES = [
 ]
 
 
+# --convert-to target that keeps embedded images lossless and at full resolution.
+PDF_LOSSLESS = ('pdf:impress_pdf_Export:{"UseLosslessCompression":{"type":"boolean","value":"true"},'
+                '"ReduceImageResolution":{"type":"boolean","value":"false"}}')
+
+
 def find_soffice() -> str | None:
     """Return a usable soffice executable path, or None if not installed."""
     for cand in _SOFFICE_CANDIDATES:
@@ -59,22 +64,30 @@ def render_to_images(pptx_path: Path, out_dir: Path, *, dpi: int = 120) -> list[
             "pdftoppm not found. Install poppler: `brew install poppler`."
         )
 
-    # 1) pptx -> pdf
-    try:
-        subprocess.run(
-            [soffice, "--headless", "--convert-to", "pdf", "--outdir",
-             str(out_dir), str(pptx_path)],
-            check=True, capture_output=True, text=True, timeout=180,
-        )
-    except subprocess.TimeoutExpired:
-        raise RuntimeError(
-            f"LibreOffice timed out converting {pptx_path.name} (>180s)")
-    except subprocess.CalledProcessError as e:
-        raise RuntimeError(
-            f"LibreOffice failed to convert {pptx_path.name}:\n{e.stderr}")
+    # 1) pptx -> pdf. Images are exported losslessly: the default JPEG compression shifts a figure's
+    #    flat background by a level or two, which shows as a faint box against the slide canvas.
+    #    LibreOffice older than 7.4 does not take filter options as JSON, so fall back to the plain filter.
     pdf_path = out_dir / (pptx_path.stem + ".pdf")
+    last_err = ""
+    for target in (PDF_LOSSLESS, "pdf"):
+        try:
+            subprocess.run(
+                [soffice, "--headless", "--convert-to", target, "--outdir",
+                 str(out_dir), str(pptx_path)],
+                check=True, capture_output=True, text=True, timeout=180,
+            )
+        except subprocess.TimeoutExpired:
+            raise RuntimeError(
+                f"LibreOffice timed out converting {pptx_path.name} (>180s)")
+        except subprocess.CalledProcessError as e:
+            last_err = e.stderr
+            continue
+        if pdf_path.exists():
+            break
     if not pdf_path.exists():
-        raise RuntimeError(f"LibreOffice did not produce {pdf_path}")
+        raise RuntimeError(
+            f"LibreOffice failed to convert {pptx_path.name}:\n{last_err}" if last_err
+            else f"LibreOffice did not produce {pdf_path}")
 
     # 2) pdf -> png per page
     prefix = out_dir / "slide"

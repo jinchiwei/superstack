@@ -36,14 +36,20 @@ a. "Tokenise": rendered volume cut into cubes; inset of one cube.
 b. "Mask 75%": ...
 ```
 
-Then run:
+Then run it with any Python that has matplotlib and Pillow (teal: `~/miniconda3/envs/build-pptx/bin/python`;
+scs and larson: `/tmp/jiwei/cv_env/bin/python`; jkw-m4: `~/miniconda3/envs/deepdream/bin/python`):
 
 ```bash
-PY=/tmp/jiwei/cv_env/bin/python
-$PY ~/arcadia/superstack/skills/build-pptx/codex_figure.py new figures/codex_mae \
-    --stem mae_mechanism --brief brief.md --theme paper --size slide --run      # add --wait to block
-$PY ~/arcadia/superstack/skills/build-pptx/codex_figure.py check figures/codex_mae
+TOOL=~/.claude/skills/build-pptx/codex_figure.py     # or the superstack checkout
+$PY $TOOL new figures/codex_mae --stem mae_mechanism --brief brief.md --theme paper --size slide --run   # add --wait to block
+$PY $TOOL check figures/codex_mae
 ```
+
+- **Where it runs:** on the machine you are on. It needs `codex` installed and signed in there
+  (`codex login status`); teal, scs and jkw-m4 all are. The tool finds a Python with matplotlib and Pillow
+  and writes its path into the prompt; set `CODEX_FIGURE_PYTHON` to choose one.
+- **Model:** GPT-6.3-Astra at high effort. Change it per figure with `--model` / `--effort`, or for a
+  session with `CODEX_FIGURE_MODEL` / `CODEX_FIGURE_EFFORT`.
 
 - `--theme` must be the deck's theme (`paper`, `bone`, `slate`, `midnight`, `forest`), so the background matches the
   slide exactly.
@@ -52,14 +58,45 @@ $PY ~/arcadia/superstack/skills/build-pptx/codex_figure.py check figures/codex_m
   - `grant` = 3300x1500;
   - `grant_tall` = 3300x2100;
   - or `WxH`.
-- Output: `STEM.png` (full resolution), `STEM_q.png` (256 colours, under 1 MB: commit this one), `raw/STEM.csv`
+- `--also THEME` (repeatable) adds `STEM-THEME.png`: the same figure in another theme, from the same art and
+  layout, so the two line up exactly. Use it for a light and dark pair, for example a blog figure that
+  follows the site theme (`--theme paper --also midnight`).
+- Output: `STEM.png` (full resolution, on the theme canvas), `STEM_t.png` (the same with the canvas made
+  transparent, written by `check`), `STEM_q.png` (256 colours, under 1 MB: commit this one), `raw/STEM.csv`
   (every label), `PROMPT.md` (regenerates it), and the generated art.
+- **On a slide, place `STEM_t.png`.** With no background of its own, the figure sits on the slide's canvas
+  and nothing can mismatch. `STEM.png` matches the canvas hex exactly, but a PDF export or a viewer's
+  rescaling can shift a flat background by a shade, which shows as a faint box (see `bespoke_design.md`).
+  In a document on a white page, use `STEM.png`.
+- `codex_figure.py transparent FILE.png [--theme THEME | --bg HEX]` makes the same transparent copy of any
+  existing figure. It is how a white-background figure moves onto a bone or paper deck without redrawing.
 - Each figure takes about 4–8 min. Two or three can run in parallel; give each its own folder.
 - Codex keeps polishing for about a minute after `STEM_q.png` first appears. Wait for `check` to pass, or for the
   log to show "tokens used", before using the file.
 - Always open the result and look at it. Fix overlaps by editing the brief and re-running, not by hand.
+- **Check the drawings, not only the text.** The labels are typeset, so they are right; the art is generated,
+  so it can be wrong in ways a spell-check never finds. A kayak figure showed the paddler holding the paddle
+  behind his back (2026-12-17). Ask of every rendering: is the object held and oriented the way it really is,
+  is left left, is the thing in front actually in front? The prompt tells Codex to check this too.
+- **Facts must say what each number counts.** One figure said "pretrained on 418,000 exams"; that was the
+  archive size, and training used 21,000.
+
+## When a different build fits better
+
+The tool has Codex draw labels with matplotlib on the theme canvas. Two variations have worked when a
+figure needed them; both keep the rule that the image tool never writes text:
+- **Typeset with Pillow instead** when the figure is mostly text in fixed positions (the "Finishing the
+  rotation" blog figure): give Codex exact strings, sizes in pixels and font files, and ask for a
+  `compose.py` it can re-run. Editing a caption later is then a one-line change and a re-run, with no
+  image generation.
+- **Draw the result charts yourself.** Codex is for the schematic; numbers come from saved data through
+  matplotlib (`results_figures.md`).
 
 ## Gotchas
+
+- `codex exec` takes its prompt before any `-i image` arguments: `-i` swallows what follows it.
+- Text the fonts lack: Geist has no Greek letters, so "ε" or "κ" falls back to another face. Write "APOE4"
+  and "kappa", or accept the fallback knowingly.
 
 - Run Codex from a folder under home with the default `~/.codex`. With its working directory under `/tmp`, the
   sandbox fails to start. The script handles this.
@@ -71,5 +108,6 @@ $PY ~/arcadia/superstack/skills/build-pptx/codex_figure.py check figures/codex_m
 - The sandbox leaves empty `.agents/ .aws/ .codex/ .git/` folders in the output folder. `check` removes them, so they
   never confuse git.
 
-Reference examples (prompts plus outputs): the neuronetwork repo folders `results/20261209_grant_figures/codex_*/`
-and `results/20261210_pedro_fm/codex_*/`.
+Reference examples (prompts plus outputs): the neuronetwork repo folders `results/20261209_grant_figures/codex_*/`,
+`results/20261210_pedro_fm/codex_*/` and `results/20261223_yokoyama_eoy_update/` (two background figures on a
+bone deck, placed transparent; briefs in `codex/`).

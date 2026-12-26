@@ -58,7 +58,7 @@ If the existing figure has annotations that conflict with the slide's headline (
 
 ## What to do when no figure exists
 
-Generate one from the underlying summary CSV (which should exist per the [`intro_figures.md`](intro_figures.md) "Save the raw data" contract). Use the canonical `mpl_style` with the deck theme (slate/midnight/forest/paper/bone) so the figure background matches the slide canvas.
+Generate one from the underlying summary CSV (which should exist per the [`intro_figures.md`](intro_figures.md) "Save the raw data" contract). Use the canonical `mpl_style` with the deck theme (slate/midnight/forest/paper/bone) so the figure background matches the slide canvas. Save it with `savefig(..., transparent=True)` so it sits on the slide canvas with no box (see `bespoke_design.md`).
 
 If the underlying analysis script doesn't save raw data: that's the contract violation called out in `intro_figures.md`. Either re-run the analysis with seed-fixed deterministic settings + saving raw data, or — if rerunning is expensive — accept a white-bg figure as a one-time exception, but the going-forward rule still applies to new work.
 

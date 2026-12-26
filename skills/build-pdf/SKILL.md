@@ -96,6 +96,10 @@ python ~/arcadia/superstack/skills/build-pdf/build.py \
   --output <pdf>
 ```
 
+## Technical figures
+
+A schematic that explains how something works (a pipeline, a model, a study design) is made with the Codex figure tool that ships with build-pptx: `skills/build-pptx/codex_figure.py new OUT --stem NAME --brief brief.md --theme paper --size grant --run`, then `check OUT`. The recipe and the style rules are in `skills/build-pptx/codex_figures.md`. Use `STEM.png` in a document (white page); data figures stay matplotlib.
+
 ## Branding source of truth
 
 All colors and fonts come from `~/arcadia/superstack/skills/_shared/branding.py`. Edit that file to change the palette globally for build-pdf, build-pptx, and build-docx.

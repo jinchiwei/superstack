@@ -95,6 +95,10 @@ v1 does NOT embed Geist fonts in the output docx. Recipients without Geist
 installed see Helvetica/Liberation Sans fallback (specified in the style chain).
 Future enhancement could add embedding via low-level XML manipulation.
 
+## Technical figures
+
+A schematic that explains how something works (a pipeline, a model, a study design) is made with the Codex figure tool that ships with build-pptx: `skills/build-pptx/codex_figure.py new OUT --stem NAME --brief brief.md --theme paper --size grant --run`, then `check OUT`. The recipe and the style rules are in `skills/build-pptx/codex_figures.md`. Use `STEM.png` in a document (white page); data figures stay matplotlib.
+
 ## Branding source of truth
 
 `~/arcadia/superstack/skills/_shared/branding.py`. To update palette: edit branding.py, then re-run `make_reference.py` and commit the new reference.docx.
